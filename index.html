@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iiReview — beatmania IIDX 커스터마이징 미리보기</title>
+  <meta name="description" content="beatmania IIDX의 폭발, 턴테이블, 레인커버, 판정 문자, 노트, 키빔, 풀콤보 7종 커스터마이징과 SUDDEN+/LIFT 설정을 실제 게임 기어 화면에서 즉시 조합하고 미리볼 수 있는 웹 스튜디오입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">
+          <span class="brand__bar brand__bar--white"></span>
+          <span class="brand__bar brand__bar--blue"></span>
+          <span class="brand__bar brand__bar--red"></span>
+        </div>
+        <div class="brand__text">
+          <h1>iiReview</h1>
+          <p class="brand__subtitle">beatmania IIDX 커스터마이징 미리보기</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="btn-toggle-letterbox"
+          class="btn btn--toggle is-active"
+          aria-pressed="true"
+          title="커스터마이징 가능 영역 레터박스 표시/숨김"
+        >
+          <span class="btn__dot" aria-hidden="true"></span>
+          <span>영역 표시</span>
+        </button>
+        <button
+          type="button"
+          id="btn-replay-preview"
+          class="btn btn--action"
+          title="스크래치부터 7번 키까지 미리보기 다시 재생"
+        >
+          <span>미리보기 재생</span>
+        </button>
+        <button
+          type="button"
+          id="btn-reset-all"
+          class="btn btn--ghost"
+          title="모든 커스터마이징 및 SUDDEN+/LIFT 초기화"
+        >
+          <span>초기화</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: IIDX Gear Preview Stage -->
+      <section class="gear-panel" id="gear-panel" aria-label="IIDX 기어 미리보기">
+        <div class="gear-controls" role="toolbar" aria-label="SUDDEN+ 및 LIFT 설정">
+          <button
+            type="button"
+            id="btn-sudden-toggle"
+            class="hw-toggle"
+            aria-pressed="false"
+          >
+            <span class="hw-toggle__led hw-toggle__led--cyan" aria-hidden="true"></span>
+            <span class="hw-toggle__label">SUDDEN+</span>
+            <span class="hw-toggle__value" id="sudden-value-badge">OFF</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-lift-toggle"
+            class="hw-toggle"
+            aria-pressed="false"
+          >
+            <span class="hw-toggle__led hw-toggle__led--amber" aria-hidden="true"></span>
+            <span class="hw-toggle__label">LIFT</span>
+            <span class="hw-toggle__value" id="lift-value-badge">OFF</span>
+          </button>
+        </div>
+
+        <div class="gear-assembly" id="gear-assembly">
+          <div class="gear-canvas-wrap" id="gear-canvas-wrap">
+            <canvas id="gear-canvas" aria-label="beatmania IIDX 게임 화면 미리보기"></canvas>
+            <div id="gear-overlay" class="gear-overlay"></div>
+          </div>
+
+          <!-- External Full Combo Letterbox placed outside the gear -->
+          <div class="fc-external-anchor">
+            <div class="fc-connector" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="hotspot-fullcombo"
+              class="letterbox letterbox--external"
+              data-category="fullCombo"
+              aria-label="풀콤보 커스터마이징 영역"
+            >
+              <span class="letterbox__label">풀콤보</span>
+              <span class="letterbox__sub">FULL COMBO</span>
+              <span class="letterbox__value" id="fc-external-value">Default</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Customization Browser & Options -->
+      <aside class="customizer-panel" id="customizer-panel" aria-label="커스터마이징 선택 패널">
+        <nav class="category-tabs" id="category-tabs" aria-label="커스터마이징 종류"></nav>
+
+        <div class="panel-header">
+          <div class="panel-header__meta">
+            <h2 class="panel-header__title" id="panel-category-title">노트</h2>
+            <p class="panel-header__desc" id="panel-category-desc">레인 위로 내려오는 건반 및 스크래치 노트 스킨</p>
+          </div>
+          <div class="panel-header__current">
+            <span class="panel-header__current-label">적용 중</span>
+            <span class="panel-header__badge" id="panel-current-badge">Default</span>
+          </div>
+        </div>
+
+        <div class="lane-cover-toolbar" id="lane-cover-toolbar" hidden>
+          <div class="lane-cover-toolbar__row">
+            <div class="segmented" id="cover-target-group" role="group" aria-label="레인커버 적용 대상">
+              <button type="button" class="segmented__btn is-active" data-target="both">동시 적용</button>
+              <button type="button" class="segmented__btn" data-target="sudden">SUDDEN+</button>
+              <button type="button" class="segmented__btn" data-target="lift">LIFT</button>
+            </div>
+            <div class="cover-readout" id="cover-readout">
+              <span class="cover-readout__item">
+                <span class="cover-readout__key">SUD+</span>
+                <strong class="cover-readout__val" id="toolbar-sudden-val">OFF</strong>
+              </span>
+              <span class="cover-readout__sep" aria-hidden="true">/</span>
+              <span class="cover-readout__item">
+                <span class="cover-readout__key">LIFT</span>
+                <strong class="cover-readout__val" id="toolbar-lift-val">OFF</strong>
+              </span>
+            </div>
+          </div>
+          <p class="lane-cover-toolbar__hint">
+            좌측 SUDDEN+ / LIFT 영역을 클릭한 채 드래그하거나 스크롤하여 길이를 조절하세요.
+          </p>
+        </div>
+
+        <div class="preset-grid" id="preset-grid" role="listbox" aria-label="프리셋 목록"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
